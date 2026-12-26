@@ -35,6 +35,10 @@ packages this repository on every push and pull request. It runs no test suite,
 because this repository has none: what it ships is data, and a validation job for
 that data is still to be written.
 
+**Status.** Mori CI builds it on every push and pull request; the repository carries no test suite, so CI reports it compiled rather than tested. Mori publishes no download yet - no APT repository, no signing key of its own, no ISO to install from - so the way to use it is to build it from source.
+
+**Contributing.** [How to send a change](https://github.com/Morii-OS/.github/blob/main/CONTRIBUTING.md) - [build guide](https://github.com/Morii-OS/mori-os/blob/main/docs/building.md) - [where to ask](https://github.com/Morii-OS/.github/blob/main/SUPPORT.md)
+
 ## License
 
 GPL-3.0; see [LICENSE](LICENSE). Derived from [Colloid-icon-theme](https://github.com/vinceliuice/Colloid-icon-theme), which is GPL-3.0 as well, so the terms carry through without conflict.
