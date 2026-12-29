@@ -12,6 +12,36 @@ sudo cmake --install build
 The theme installs as `Cutefish` under `/usr/share/icons`; set
 `CMAKE_INSTALL_PREFIX` to choose another prefix.
 
+## Pointer shapes
+
+Alongside the icons this repository carries Mori's cursor themes: `Mori` for the
+light desktop and `Mori-dark` for the dark one, installed as `/usr/share/icons/Mori`
+and `/usr/share/icons/Mori-dark`, which is where libXcursor and the compositor look.
+
+Both tones are one set of shapes drawn in two colours, so switching the theme
+changes what the pointer is made of and not where it points. Every shape is
+packed at 22, 24, 32, 48 and 64 px into one file each — the sizes the desktop
+asks for once the display's scale is applied — with the hotspot at the tip of the
+pointer rather than at a corner of its picture. `wait` and `progress` are six
+frames apiece, so the busy ring turns instead of stepping.
+
+The shapes are geometry, not pictures. `scripts/cursors/shapes.py` describes
+them on a 32-unit grid, `scripts/cursors/xcursor.py` writes the file format
+without libXcursor, and `scripts/render-cursors.py` turns one into the other:
+
+```sh
+python3 scripts/render-cursors.py --out cursors --sheet /tmp/cursors.png
+python3 scripts/check-cursors.py
+```
+
+The rendered files are committed, because an installed desktop must not need
+librsvg to show a pointer. `check-cursors.py` is what keeps them honest: it
+re-reads every file and fails if a shape the compositor names is missing, if a
+file holds none of the sizes, if a hotspot falls outside its picture, if a
+picture is blank or not premultiplied, if the two tones have drifted apart, or
+if an alias is no longer the pixels of the shape it stands for. CMake registers
+it as a test, so it runs in CI with the build.
+
 ## Part of Mori OS
 
 Mori OS is a personal Linux distribution for people at home on a Mac. Its desktop
@@ -31,11 +61,15 @@ for how the pieces fit.
 
 **Build.** Mori's continuous integration - the reusable workflows in
 [`Morii-OS/.github`](https://github.com/Morii-OS/.github) - configures, builds and
-packages this repository on every push and pull request. It runs no test suite,
-because this repository has none: what it ships is data, and a validation job for
-that data is still to be written.
+packages this repository on every push and pull request. The icons themselves are
+still unvalidated data; the pointer shapes under `cursors/` are not, and their
+check runs as a CTest case in the same job.
 
-**Status.** Mori CI builds it on every push and pull request; the repository carries no test suite, so CI reports it compiled rather than tested. Mori publishes no download yet - no APT repository, no signing key of its own, no ISO to install from - so the way to use it is to build it from source.
+**Status.** Mori CI builds it on every push and pull request, and runs the cursor
+check as its one test suite; the icons carry no test of their own yet, so a green
+job says the pointers are usable and the icons compiled. Mori publishes no download
+yet - no APT repository, no signing key of its own, no ISO to install from - so the
+way to use it is to build it from source.
 
 **Contributing.** [How to send a change](https://github.com/Morii-OS/.github/blob/main/CONTRIBUTING.md) - [build guide](https://github.com/Morii-OS/mori-os/blob/main/docs/building.md) - [where to ask](https://github.com/Morii-OS/.github/blob/main/SUPPORT.md)
 

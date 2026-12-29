@@ -1,0 +1,11 @@
+[Icon Theme]
+Name=Mori
+Comment=Mori OS pointer shapes, light mode
+Example=left_ptr
+Inherits=Adwaita,Default,breeze_cursors,hicolor,Yaru,ubuntu-loved-cursors
+
+[Cursor Theme]
+Name=Mori
+Comment=Mori OS pointer shapes, light mode
+Example=left_ptr
+Size=22;24;32;48;64

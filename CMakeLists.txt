@@ -23,3 +23,17 @@ configure_file(
 )
 
 install(SCRIPT "${CMAKE_CURRENT_BINARY_DIR}/install-theme.cmake")
+
+# The pointer shapes are data, but data a desktop cannot use is worse than no
+# data: an invisible cursor, or a click landing away from where it was aimed.
+# So the committed set is checked, not only installed, and the check is a test
+# rather than a step a job has to remember to run.
+enable_testing()
+find_program(PYTHON3_EXECUTABLE NAMES python3)
+if(PYTHON3_EXECUTABLE)
+  add_test(
+    NAME cursors
+    COMMAND "${PYTHON3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/check-cursors.py"
+            "${CMAKE_CURRENT_SOURCE_DIR}/cursors"
+  )
+endif()
