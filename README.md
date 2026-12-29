@@ -1,6 +1,6 @@
 # Mori Icon Theme
 
-The icon theme of the Mori desktop: 2,242 scalable icons in the styles the desktop uses, plus the compatibility links that make it selectable under the names other software expects.
+The icon theme of the Mori desktop: 2,242 scalable icons in the styles the desktop uses, plus the compatibility links that make it selectable under the names other software expects. 88 of them — every application, device, folder and file icon the Mori desktop shows — are drawn from geometry in `scripts/icons/` and tested in CI.
 
 ## Build and install
 
@@ -11,6 +11,48 @@ sudo cmake --install build
 
 The theme installs as `Cutefish` under `/usr/share/icons`; set
 `CMAKE_INSTALL_PREFIX` to choose another prefix.
+
+## Icons that are drawn
+
+The application, device, folder and file icons the Mori desktop shows are
+geometry, not photographs. Every one of them was a bitmap pasted into an SVG —
+a 251 px picture inside a file whose directory was called `scalable` — so a dock
+made bigger showed a blur, no colour could be changed without repainting the
+picture, and four of Mori's own applications (`Files`, `Terminal`, `Calculator`,
+`Calendar`) had no icon at all, because the theme named them `file-manager`,
+`terminal`, `calc` and `calendar` while their `.desktop` files asked for
+`system-file-manager`, `utilities-terminal`, `accessories-calculator` and
+`office-calendar`. They wore whatever else was installed.
+
+`scripts/icons/` is the source of the set now:
+
+- `plate.py` — the grid. One 64-unit canvas, the theme's own superellipse plate,
+  one safe square a glyph has to live inside, one stroke weight, one corner
+  radius, eight plate hues, and a rule that picks a glyph's colour from the
+  plate's luminance rather than by hand.
+- `glyphs.py` — the tiles. Every application icon, named by what software asks
+  for; where two names mean one application, one glyph is drawn and given both
+  names.
+- `objects.py` — what is not a tile: folders, machines and sheets of paper, in
+  the theme's existing colours flattened to solid fills.
+
+```sh
+python3 scripts/render-icons.py --out src --sheet /tmp/icons.png
+python3 scripts/check-icons.py
+```
+
+The rendered SVGs are committed, because an installed desktop must not need
+librsvg to show an icon. `check-icons.py` is what keeps them honest: it fails if
+a name the Mori desktop asks for resolves to nothing, if a bitmap or a gradient
+comes back into a drawn icon, if a path leaves its 64-unit canvas, if an app
+glyph clears less than 4.5:1 against its own plate, or if a plate-free object has
+no colour that survives both the light and the dark desktop. A second test runs
+`render-icons.py --check`, which fails if a committed icon no longer matches the
+geometry that is meant to produce it. Both are registered as CTest cases.
+
+Three files are exempt and say so in the script: `firefox.svg`, `chromium.svg`
+and `google-chrome.svg`. Those are other projects' marks, and redrawing them from
+memory would be a worse icon and a trademark problem at once.
 
 ## Pointer shapes
 
@@ -61,13 +103,15 @@ for how the pieces fit.
 
 **Build.** Mori's continuous integration - the reusable workflows in
 [`Morii-OS/.github`](https://github.com/Morii-OS/.github) - configures, builds and
-packages this repository on every push and pull request. The icons themselves are
-still unvalidated data; the pointer shapes under `cursors/` are not, and their
-check runs as a CTest case in the same job.
+packages this repository on every push and pull request, and runs three CTest
+cases in the same job: the pointer shapes, the drawn icons, and the committed
+icons against the geometry that produces them.
 
-**Status.** Mori CI builds it on every push and pull request, and runs the cursor
-check as its one test suite; the icons carry no test of their own yet, so a green
-job says the pointers are usable and the icons compiled. Mori publishes no download
+**Status.** Mori CI builds it on every push and pull request and runs the three
+tests above, so a green job says the pointers are usable and the drawn icons are
+vector, named, on-canvas and readable on both grounds. The several hundred legacy
+mimetype and device icons inherited from the desktop this one forked are not
+redrawn yet and are not covered by those rules. Mori publishes no download
 yet - no APT repository, no signing key of its own, no ISO to install from - so the
 way to use it is to build it from source.
 

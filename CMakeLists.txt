@@ -36,4 +36,20 @@ if(PYTHON3_EXECUTABLE)
     COMMAND "${PYTHON3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/check-cursors.py"
             "${CMAKE_CURRENT_SOURCE_DIR}/cursors"
   )
+  # The same argument applies to the icons, with one more failure mode on top: a
+  # theme that answers no name is a desktop where every application wears a
+  # stranger's icon, and nothing on a running system ever says so. Two tests,
+  # because they catch different things - one reads the committed files and asks
+  # whether they are what a theme is allowed to ship, the other asks whether they
+  # are still the files scripts/icons/ draws.
+  add_test(
+    NAME icons
+    COMMAND "${PYTHON3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/check-icons.py"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src"
+  )
+  add_test(
+    NAME icons-match-their-geometry
+    COMMAND "${PYTHON3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/render-icons.py"
+            --out "${CMAKE_CURRENT_SOURCE_DIR}/src" --check
+  )
 endif()
