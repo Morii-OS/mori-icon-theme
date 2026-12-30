@@ -22,8 +22,6 @@ import sys
 import tempfile
 from pathlib import Path
 
-from PIL import Image
-
 sys.path.insert(0, str(Path(__file__).resolve().parent / "icons"))
 
 import objects  # noqa: E402
@@ -74,7 +72,15 @@ def render(out: Path, check: bool = False) -> tuple[int, int]:
 
 
 def sheet(out: Path, target: Path, pixels: int = 96) -> None:
-    """Every icon on both desktop grounds, so the set can actually be looked at."""
+    """Every icon on both desktop grounds, so the set can actually be looked at.
+
+    PIL and librsvg are only needed to make a picture of the set, which is a thing a
+    person does while choosing a glyph, not a thing CI has to do to prove the committed
+    files are the files this script writes. So they are imported here rather than at the
+    top of the module, and --check runs on a runner with neither installed.
+    """
+    from PIL import Image  # noqa: PLC0415
+
     grounds = {"light": (246, 244, 239, 255), "dark": (20, 24, 23, 255)}
     icons = every_icon()
     columns = 8
