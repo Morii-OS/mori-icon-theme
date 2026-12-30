@@ -92,3 +92,6 @@ CMakeLists.txt.user*
 build/
 
 ./ATTRIBUTION
+
+# Byte-compiled output of the generator scripts.
+__pycache__/

@@ -91,3 +91,15 @@ foreach(_directory IN ITEMS
 endforeach()
 _cutefish_create_scaled_links("${_cutefish_theme}")
 _cutefish_update_cache("${_cutefish_theme}")
+
+# The pointer shapes are themes of their own, in the two tones the desktop has,
+# and they sit beside the icon theme rather than inside it: a cursor theme is
+# picked by its own name, and libXcursor and the compositor both look for
+# <icons>/<name>/cursors/<shape>.
+foreach(_cursor_theme IN ITEMS Mori Mori-dark)
+  file(REMOVE_RECURSE "${_cutefish_install_root}/${_cursor_theme}")
+  _cutefish_copy_contents(
+    "${_cutefish_source_dir}/cursors/${_cursor_theme}"
+    "${_cutefish_install_root}/${_cursor_theme}"
+  )
+endforeach()
