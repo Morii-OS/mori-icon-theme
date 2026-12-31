@@ -56,6 +56,17 @@ DESKTOP_NAMES = [
     "user-home", "user-trash", "network-wireless", "drive-harddisk",
     "audio-headphones", "audio-input-microphone", "camera-photo", "printer",
     "input-keyboard",
+    # The names 1.4.1 adds, each one because something installed asks for it and the
+    # theme did not answer: the Software Update authorisation dialog
+    # (mori-update's polkit action) asks for system-software-update rather than
+    # system-software-install, and the top bar's own status glyphs are looked up in the
+    # theme by name - so a missing one is a hole in the bar rather than a failed
+    # assertion. Nothing else was added here, because a name nothing asks for is a
+    # drawing nobody sees and a rule that proves nothing.
+    "system-software-update", "network-wired", "network-wired-symbolic",
+    "bluetooth-disabled-symbolic", "audio-volume-high-symbolic",
+    "audio-volume-muted-symbolic", "media-playback-start-symbolic",
+    "media-eject-symbolic",
 ]
 
 # The families the theme's own drawings live in.
@@ -87,6 +98,12 @@ BRAND_EXCEPTIONS = ("firefox.svg", "chromium.svg", "google-chrome.svg")
 
 ELEMENT = re.compile(r"<path\b[^>]*>")
 NUMBER = re.compile(r"-?\d+(?:\.\d+)?(?:e-?\d+)?")
+# A tile's depth, as plate.py writes it: three named gradients, each vertical, each
+# with its stops in the order the checks below expect.
+GRADIENT = re.compile(r'<linearGradient id="([^"]+)"[^>]*>(.*?)</linearGradient>', re.S)
+STOP = re.compile(r'<stop offset="([\d.]+)" stop-color="(#[0-9A-Fa-f]{6})"'
+                  r'(?: stop-opacity="([\d.]+)")?/>')
+PAINT = re.compile(r"url\(#([^)]+)\)")
 
 
 def luminance(colour: str) -> float:
@@ -130,14 +147,70 @@ def check_names(root: Path, problems: list[str]) -> None:
 
 
 def check_vector(path: Path, problems: list[str]) -> None:
-    """No bitmap, no external reference, no gradient inside a scalable icon."""
+    """No bitmap, no external reference, and no gradient except a tile's own depth.
+
+    A gradient is refused everywhere for the reason it was always refused: a colour
+    an author picked by hand cannot be re-coloured by a theme, and half of it is
+    usually there to hide a shape that does not work on its own. An app tile is the
+    one place it is allowed, because a tile is lit - lifted at its top edge, settled
+    at its bottom - and check_plate() below insists every stop in those three
+    gradients is the tile's own one colour with its lightness moved, which is
+    recomputable by anything that re-colours the theme.
+    """
     text = path.read_text(encoding="utf-8", errors="replace")
     for marker in ("data:image", "<image", "xlink:href", "sketch:pixel-art"):
         if marker in text:
             problems.append("%s is not vector: it contains %r" % (path.name, marker))
-    if "url(#" in text:
-        problems.append("%s paints with a gradient, which the theme cannot re-colour"
+
+    painted = set(PAINT.findall(text))
+    if not painted:
+        return
+    if path.parts[-3] != "apps":
+        problems.append("%s paints with a gradient, which only an app tile may need"
                         % path.name)
+        return
+    wanted = {"mori-%s-%s" % (key(path.stem), suffix) for suffix in ("fill", "rim", "shade")}
+    if painted - wanted:
+        problems.append("%s paints with gradients this theme does not define: %s"
+                        % (path.name, ", ".join(sorted(painted - wanted))))
+
+
+def key(stem: str) -> str:
+    """The id prefix plate.py names a tile's paints after."""
+    return stem.replace(".", "_").replace(" ", "_")
+
+
+def gradients(text: str) -> dict[str, list[tuple[str, str, str]]]:
+    """Every gradient in a file, as (offset, colour, alpha) stops."""
+    return {identifier: [(offset, colour, alpha or "1")
+                         for offset, colour, alpha in STOP.findall(body)]
+            for identifier, body in GRADIENT.findall(text)}
+
+
+def check_plate(path: Path, problems: list[str]) -> tuple[str, str] | None:
+    """A tile's depth, or None when the file is not a tile.
+
+    Returns the two colours a glyph stands on - the tile's own colour and its
+    settled bottom tone - so the contrast rule can be measured where the glyph is
+    rather than where the light is. Fails the build when the gradient says anything
+    other than what plate.py would have written for the colour it is built from.
+    """
+    text = path.read_text(encoding="utf-8")
+    if "url(#" not in text:
+        return None
+    stops = gradients(text).get("mori-%s-fill" % key(path.stem))
+    if not stops or len(stops) != 4:
+        problems.append("%s has no tile gradient to check" % path.name)
+        return None
+    lifted, ground, middle, settled = (colour for _, colour, _ in stops)
+    if ground != middle:
+        problems.append("%s changes colour underneath its glyph" % path.name)
+    for name, colour in (("lifted", lifted), ("settled", settled)):
+        want = plate.shift(ground, plate.LIFT if name == "lifted" else plate.SETTLE)
+        if colour != want:
+            problems.append("%s's %s tone is %s, not its own colour %s with its "
+                            "lightness moved (%s)" % (path.name, name, colour, ground, want))
+    return ground, settled
 
 
 def check_geometry(path: Path, parts: list[dict], problems: list[str]) -> None:
@@ -168,20 +241,28 @@ def check_contrast(path: Path, parts: list[dict], problems: list[str]) -> None:
         return
 
     if path.parts[-3] == "apps":
-        # A tile: the plate is the path that covers the canvas, the glyph is the
-        # rest. The rule is on the pair, not on the colours, so a new plate hue
-        # cannot be added without clearing it.
-        plate = max(parts, key=lambda p: len(p["d"]))
-        ground = plate["fill"] if plate["fill"].startswith("#") else colours[0]
-        ink = [c for c in colours if c != ground]
+        # A tile: the plate is the path that covers the canvas - drawn four times,
+        # for its fill, its rim, its shade and its edge - and the glyph is every
+        # other path. The rule is on the pair rather than on the colours, so a new
+        # plate hue cannot be added without clearing it, and the ink is measured on
+        # both of the tones a glyph can stand on rather than on whichever flatters it.
+        tile = max(parts, key=lambda p: len(p["d"]))
+        tones = check_plate(path, problems)
+        ground, settled = tones if tones else (tile["fill"], tile["fill"])
+        if not ground.startswith("#"):
+            ground = settled = colours[0]
+        ink = sorted({p["fill"] for p in parts if p["d"] != tile["d"] and p["fill"].startswith("#")} |
+                     {p["stroke"] for p in parts if p["d"] != tile["d"]
+                      and p["stroke"].startswith("#")})
         if not ink:
             return
-        best = max(contrast(ground, c) for c in ink)
+        reading = {c: min(contrast(ground, c), contrast(settled, c)) for c in ink}
+        best = max(reading.values())
         if best < 4.5:
-            worst = min(ink, key=lambda c: contrast(ground, c))
+            worst = min(reading, key=reading.get)
             problems.append("%s: its glyph clears only %.2f:1 against its plate (%s on %s)"
                             % (path.name, best, worst, ground))
-        if plate["d"] not in PLATE_PATHS:
+        if tile["d"] not in PLATE_PATHS:
             problems.append("%s sits on a plate this theme does not define" % path.name)
         return
 

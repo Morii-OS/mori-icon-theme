@@ -104,6 +104,15 @@ add("system-software-install", "moss",
      stroke([(32, 15), (32, 36)], 3.0),
      stroke([(24, 28), (32, 36), (40, 28)], 3.0)])
 
+# Software Update: the cycle the machine goes through when it takes a new release, an
+# arrow that comes round on itself and stops short of closing. The name is not
+# system-software-install: Mori's installer puts a package in, its updater takes a
+# release, and the authorisation dialog for the updater asks for this name, so the two
+# programs would otherwise be told apart only by the words next to them.
+add("system-software-update", "plum",
+    [shape(arc((32, 33), 14, 10, 300), 3.0),
+     stroke([(31.8, 21.3), (39.0, 20.9), (35.8, 14.4)], 3.0)])
+
 # Clock: a face and two hands, set to ten past ten as every clock picture is.
 add("cutefish-clock", "plum",
     [shape(circle((32, 32), 18), 3.0),

@@ -17,23 +17,31 @@ be, since each of them was a bitmap pasted into an SVG.
 
 from __future__ import annotations
 
-from plate import Part, arc, circle, gear, poly, rect, shape, stroke
+from plate import PALETTE, Part, arc, circle, gear, poly, rect, shape, shift, stroke
 
 # The whole vocabulary of colours a plate-free icon is allowed to use.
 INK = "#24332F"        # the line every object is drawn with
 MIST = "#788B95"       # a line with no body behind it: it has to read on both grounds
 PAPER = "#F2EFE6"      # a sheet, a label, a light face
-SLATE = "#4A5A66"      # metal: disks, cards, bodies
-STEEL = "#61737F"      # the face of a body that catches the light
+SLATE = PALETTE["slate"]      # metal: disks, cards, bodies
+STEEL = shift(PALETTE["slate"], 0.10)      # the face of a body that catches the light
 BLUE = "#3D9BE9"       # the theme's folder
 BLUE_D = "#2C7BBF"     # the back panel of a folder, and its shadow
-AMBER = "#D9A441"
-MOSS = "#6E9E58"
-BERRY = "#A9526F"
-CLAY = "#C8734F"
-PLUM = "#8E6BA0"
-AZURE = "#3F79A8"
-PINE = "#4FB39D"
+
+# The accents, lifted out of the tile palette rather than kept as colours of their
+# own: a folder, a camera and a disk should be the same amber, moss and berry the
+# tiles are cut from, or the desktop reads as two sets that were never designed
+# together. They are lifted because an object has no plate to stand a glyph on - it
+# has to be seen on the desktop's own light ground and its dark one at once, which
+# is a different job from carrying a mark on a tile, and check-icons.py measures it
+# that way.
+AMBER = shift(PALETTE["amber"], 0.26)
+MOSS = shift(PALETTE["moss"], 0.26)
+BERRY = shift(PALETTE["berry"], 0.26)
+CLAY = shift(PALETTE["clay"], 0.24)
+PLUM = shift(PALETTE["plum"], 0.28)
+AZURE = shift(PALETTE["azure"], 0.28)
+PINE = shift(PALETTE["pine"], 0.28)
 
 # A sheet of paper, one corner turned down. Every mimetype icon is this shape.
 SHEET = ("M 18 6 H 38 L 50 18 V 54 A 4 4 0 0 1 46 58 H 18 A 4 4 0 0 1 14 54 V 10 "

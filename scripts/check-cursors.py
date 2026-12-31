@@ -33,7 +33,7 @@ from shapes import ALIASES, SHAPES  # noqa: E402
 # The shapes mori-compositor/src/cursor/theme.cpp names for its own input::CursorShape
 # values. A name missing here is a cursor the desktop silently falls back for.
 REQUIRED = [
-    "default", "context-menu", "help", "pointer", "progress", "wait", "cell", "crosshair", "text",
+    "default", "right_ptr", "context-menu", "help", "pointer", "progress", "wait", "cell", "crosshair", "text",
     "vertical-text", "alias", "copy", "move", "no-drop", "not-allowed", "grab", "grabbing",
     "e-resize", "n-resize", "ne-resize", "nw-resize", "s-resize", "se-resize", "sw-resize",
     "w-resize", "ew-resize", "ns-resize", "nesw-resize", "nwse-resize", "col-resize", "row-resize",
@@ -44,11 +44,18 @@ REQUIRED = [
 # own loader falls back to these when it is asked for a shape it does not know,
 # and libXcursor hands them to an X11 client straight from ~/.icons.
 X11 = [
-    "left_ptr", "arrow", "hand2", "hand1", "openhand", "closedhand", "fleur", "size_all", "xterm",
-    "ibeam", "watch", "left_ptr_watch", "sb_h_double_arrow", "sb_v_double_arrow", "size_hor",
-    "size_ver", "size_bdiag", "size_fdiag", "top_left_corner", "top_right_corner",
+    "left_ptr", "arrow", "top_left_arrow", "based_arrow_down", "based_arrow_up", "hand2", "hand1",
+    "hand", "handpoint", "openhand", "closedhand", "draggable", "grab", "grabbing", "fleur", "size_all",
+    "xterm", "ibeam", "watch", "left_ptr_watch", "sb_h_double_arrow", "sb_v_double_arrow",
+    "h_double_arrow", "v_double_arrow", "double_arrow", "size_hor", "size_hor_cursors", "size_ver",
+    "size_bdiag", "size_fdiag", "qdarrow", "qbarrow", "top_left_corner", "top_right_corner",
     "bottom_left_corner", "bottom_right_corner", "top_side", "bottom_side", "right_side",
-    "left_side", "question_arrow", "dnd-move", "dnd-copy", "dnd-link", "dnd-none", "no_drop",
+    "left_side", "top_tee", "bottom_tee", "left_tee", "right_tee", "left_arrow", "right_arrow",
+    "up_arrow", "down_arrow", "sb_left_arrow", "sb_right_arrow", "sb_up_arrow", "sb_down_arrow",
+    "question_arrow", "help", "cross", "crosshair", "target", "X-cursor", "plus", "cell", "circle",
+    "crossed_circle", "not-allowed", "no-drop", "no_drop", "dnd-move", "dnd-copy", "dnd-link",
+    "dnd-none", "alias", "pointer_link", "copy", "move", "text", "vertical-text", "wait", "progress",
+    "default", "right_ptr", "pointer", "col-resize", "row-resize", "all-scroll", "zoom-in", "zoom-out",
 ]
 
 # The sizes render-cursors.py is expected to have packed. The Settings slider
