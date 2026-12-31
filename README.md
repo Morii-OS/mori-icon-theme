@@ -1,6 +1,6 @@
 # Mori Icon Theme
 
-The icon theme of the Mori desktop: 2,242 scalable icons in the styles the desktop uses, plus the compatibility links that make it selectable under the names other software expects. 88 of them — every application, device, folder and file icon the Mori desktop shows — are drawn from geometry in `scripts/icons/` and tested in CI.
+The icon theme of the Mori desktop: 2,242 scalable icons in the styles the desktop uses, plus the compatibility links that make it selectable under the names other software expects. 89 of them — every application, device, folder and file icon the Mori desktop shows — are drawn from geometry in `scripts/icons/` and tested in CI.
 
 ## Build and install
 
@@ -26,10 +26,16 @@ picture, and four of Mori's own applications (`Files`, `Terminal`, `Calculator`,
 
 `scripts/icons/` is the source of the set now:
 
-- `plate.py` — the grid. One 64-unit canvas, the theme's own superellipse plate,
-  one safe square a glyph has to live inside, one stroke weight, one corner
-  radius, eight plate hues, and a rule that picks a glyph's colour from the
-  plate's luminance rather than by hand.
+- `plate.py` — the grid. One 64-unit canvas, the theme's own superellipse plate — one
+  continuous curvature rather than a rectangle with four identical corners — one safe
+  square a glyph has to live inside, one stroke weight, one corner radius, nine plate
+  hues, and a rule that picks a glyph's colour from the plate's luminance rather than by
+  hand. A plate is lit: lifted at its top edge, settled at its bottom, with a rim and a
+  shade stroke. Those three gradients are the only gradients the theme allows, and every
+  stop in them is the plate's own one colour with its lightness moved, so anything that
+  re-colours the theme can recompute them. The tone bands stay inside the plate's margin,
+  which means a glyph always stands on the plate's true colour and the contrast rule is
+  measured where the glyph actually is.
 - `glyphs.py` — the tiles. Every application icon, named by what software asks
   for; where two names mean one application, one glyph is drawn and given both
   names.
@@ -43,16 +49,30 @@ python3 scripts/check-icons.py
 
 The rendered SVGs are committed, because an installed desktop must not need
 librsvg to show an icon. `check-icons.py` is what keeps them honest: it fails if
-a name the Mori desktop asks for resolves to nothing, if a bitmap or a gradient
-comes back into a drawn icon, if a path leaves its 64-unit canvas, if an app
-glyph clears less than 4.5:1 against its own plate, or if a plate-free object has
-no colour that survives both the light and the dark desktop. A second test runs
+a name the Mori desktop asks for resolves to nothing, if a bitmap or an external
+reference comes back into a drawn icon, if a gradient appears anywhere an app
+tile has no business painting one or a tile's gradient says anything other than
+what `plate.py` would have written for its colour, if a path leaves its 64-unit
+canvas, if an app glyph clears less than 4.5:1 against its own plate at the
+settled bottom tone as well as at its middle, or if a plate-free object has no
+colour that survives both the light and the dark desktop. A second test runs
 `render-icons.py --check`, which fails if a committed icon no longer matches the
 geometry that is meant to produce it. Both are registered as CTest cases.
 
 Three files are exempt and say so in the script: `firefox.svg`, `chromium.svg`
 and `google-chrome.svg`. Those are other projects' marks, and redrawing them from
 memory would be a worse icon and a trademark problem at once.
+
+The `-symbolic` glyphs are a separate matter and are not drawn from this geometry.
+They are 16 px outlines in `*/symbolic/` directories, written by hand in the
+desktop's existing style with a `current-color-scheme` block, and the shell draws
+them as a silhouette in whatever colour its surface needs. The top bar looks each
+one up by name — `network-wired-symbolic`, `bluetooth-symbolic`,
+`bluetooth-disabled-symbolic`, `audio-volume-*-symbolic` — so a name the theme
+does not answer is a hole in the bar rather than a fallback the user never
+notices, and those names are in `check-icons.py` for that reason. A disabled
+state is the enabled glyph at 35 % with a stroke across it, which is how the
+theme already says "muted" for the microphone.
 
 ## Pointer shapes
 

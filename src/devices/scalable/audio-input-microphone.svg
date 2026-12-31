@@ -1,5 +1,6 @@
 <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M 32.00 8.00 H 32.00 A 6.00 6.00 0 0 1 38.00 14.00 V 26.00 A 6.00 6.00 0 0 1 32.00 32.00 H 32.00 A 6.00 6.00 0 0 1 26.00 26.00 V 14.00 A 6.00 6.00 0 0 1 32.00 8.00 Z" fill="#4A5A66"/>
+
+<path d="M 32.00 8.00 H 32.00 A 6.00 6.00 0 0 1 38.00 14.00 V 26.00 A 6.00 6.00 0 0 1 32.00 32.00 H 32.00 A 6.00 6.00 0 0 1 26.00 26.00 V 14.00 A 6.00 6.00 0 0 1 32.00 8.00 Z" fill="#46586A"/>
 <path d="M 32.00 8.00 H 32.00 A 6.00 6.00 0 0 1 38.00 14.00 V 26.00 A 6.00 6.00 0 0 1 32.00 32.00 H 32.00 A 6.00 6.00 0 0 1 26.00 26.00 V 14.00 A 6.00 6.00 0 0 1 32.00 8.00 Z" fill="none" stroke="#24332F" stroke-width="2.60" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 20.00 26.00 L 20.00 34.00 L 32.00 42.00 L 44.00 34.00 L 44.00 26.00" fill="none" stroke="#788B95" stroke-width="3.00" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 32.00 42.00 L 32.00 50.00" fill="none" stroke="#788B95" stroke-width="3.00" stroke-linecap="round" stroke-linejoin="round"/>
