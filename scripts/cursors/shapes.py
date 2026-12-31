@@ -250,6 +250,11 @@ def add(name: str, shape: Shape) -> None:
 
 
 add("default", Shape(outline=arrow(), hot=ARROW_TIP))
+# X11's other arrow, the same silhouette turned about the vertical centre line.
+# An X client asking for right_ptr wants an arrow facing right, not a different
+# pointer, so this is one drawing mirrored and its tip moved with it.
+add("right_ptr", Shape(outline=[polygon([(GRID - x, y) for x, y in ARROW])],
+                       hot=(GRID - ARROW_TIP[0], ARROW_TIP[1])))
 # A menu is a small block, not another arrow: the pointer over something that has
 # a right-click menu of its own.
 add("context-menu", Shape(outline=arrow() + [rounded((MARGIN + 10.8, MARGIN + 11.4, 9.4, 7.6), 2.4)],
@@ -395,4 +400,25 @@ ALIASES = {
     "pointer_link": "alias",
     "sb_up_arrow": "n-resize",
     "sb_down_arrow": "s-resize",
+    # The rest of the names X11 hands out. An X client under XWayland gets these
+    # straight from libXcursor, and a name this theme does not answer is a pointer
+    # that changes shape mid-drag because the core X cursor took over.
+    "cross": "crosshair",
+    "target": "crosshair",
+    "circle": "not-allowed",
+    "left_arrow": "w-resize",
+    "right_arrow": "e-resize",
+    "up_arrow": "n-resize",
+    "down_arrow": "s-resize",
+    "sb_right_arrow": "e-resize",
+    "based_arrow_up": "n-resize",
+    "top_tee": "n-resize",
+    "bottom_tee": "s-resize",
+    "left_tee": "w-resize",
+    "right_tee": "e-resize",
+    "h_double_arrow": "ew-resize",
+    "v_double_arrow": "ns-resize",
+    "double_arrow": "ew-resize",
+    "qdarrow": "nwse-resize",
+    "qbarrow": "nesw-resize",
 }

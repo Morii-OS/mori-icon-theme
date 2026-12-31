@@ -87,6 +87,19 @@ asks for once the display's scale is applied — with the hotspot at the tip of 
 pointer rather than at a corner of its picture. `wait` and `progress` are six
 frames apiece, so the busy ring turns instead of stepping.
 
+The names are the other half of a cursor theme, and they are asserted rather than
+assumed. The compositor asks for its own shape names and falls back through the
+X11 ones (`left_ptr`, `hand2`, `xterm`, `watch`, `fleur`, `top_side`,
+`sb_h_double_arrow`, …), which it looks up in this theme before falling back to
+`default` and Adwaita; an X11 client under XWayland gets the same names straight
+from libXcursor. So `check-cursors.py` carries the whole list, and 1.4.1 filled
+the holes in it: `right_ptr` — the same pointer mirrored, with its tip mirrored
+with it — `cross`, `target`, `circle`, `left_arrow`, `right_arrow`, `up_arrow`,
+`down_arrow`, `sb_right_arrow`, `based_arrow_up`, the four tees, the double-arrow
+names and the quarter-diagonal arrows. A name this theme does not answer is not a
+missing icon in a launcher; it is a pointer that changes shape halfway through a
+drag because the core X cursor took over.
+
 The shapes are geometry, not pictures. `scripts/cursors/shapes.py` describes
 them on a 32-unit grid, `scripts/cursors/xcursor.py` writes the file format
 without libXcursor, and `scripts/render-cursors.py` turns one into the other:
