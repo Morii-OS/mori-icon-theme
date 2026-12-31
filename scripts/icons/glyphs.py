@@ -58,10 +58,16 @@ def alias(name: str, of: str, plate: str | None = None) -> None:
 
 # ---------------------------------------------------------------- Mori's apps
 
-# Files: a folder, its tab on the left, its body squared off at the corners.
+# Files: a folder with two cards in it, their tops above the rim. The reference
+# sheet shows exactly that - a folder is a thing that holds papers, and a folder
+# drawn on its own says "directory" where the tile says "the place your files
+# live". The cards are filled and the folder is ringed, so the rim reads across
+# them and they sit inside it rather than in front of it.
 add("system-file-manager", "amber",
-    shape("M 17 24 H 26 L 30 29 H 47 A 3 3 0 0 1 50 32 V 45 A 3 3 0 0 1 47 48 H 17 "
-          "A 3 3 0 0 1 14 45 V 27 A 3 3 0 0 1 17 24 Z", 3.0))
+    [shape(rect(20, 15, 17, 11, 2.2), 0),
+     shape(rect(30, 17, 17, 10, 2.2), 0),
+     shape("M 17 24 H 26 L 30 29 H 47 A 3 3 0 0 1 50 32 V 45 A 3 3 0 0 1 47 48 H 17 "
+           "A 3 3 0 0 1 14 45 V 27 A 3 3 0 0 1 17 24 Z", 3.0)])
 alias("file-manager", "system-file-manager")
 
 # Terminal: a window with a prompt in it. The prompt is the whole idea.
@@ -71,32 +77,51 @@ add("utilities-terminal", "ink",
      stroke([(28, 37), (36, 37)], 3.0)])
 alias("terminal", "utilities-terminal")
 
-# Calculator: a body, a screen across the top, six keys under it.
+# Calculator: a body, a screen across the top, and the keypad the reference sheet
+# shows - three columns, three rows of round keys, and the last one wide, because
+# the key that finishes a sum is the one thing on a calculator nobody mistakes.
+# The wide key is filled solid while the rest are dots, which is how the tile says
+# "that one is different" without bringing in a second colour the plate cannot
+# explain.
 add("accessories-calculator", "azure",
     [shape(rect(17, 14, 30, 36, 5), 3.0),
      shape(rect(22, 19, 20, 7, 2.5), 2.4),
-     [shape(circle((24, 35), 1.9), 0), shape(circle((32, 35), 1.9), 0),
-      shape(circle((40, 35), 1.9), 0), shape(circle((24, 43), 1.9), 0),
-      shape(circle((32, 43), 1.9), 0), shape(circle((40, 43), 1.9), 0)]])
+     [shape(circle((24, 32), 1.9), 0), shape(circle((32, 32), 1.9), 0),
+      shape(circle((40, 32), 1.9), 0),
+      shape(circle((24, 39), 1.9), 0), shape(circle((32, 39), 1.9), 0),
+      shape(circle((40, 39), 1.9), 0),
+      shape(circle((24, 45.5), 1.9), 0), shape(circle((32, 45.5), 1.9), 0)],
+     shape(rect(36.5, 43.2, 8.5, 4.6, 2.3), 0)])
 alias("calc", "accessories-calculator")
 
-# Calendar: a page, the rings it hangs from, and the one day that is today.
+# Calendar: a page, the rings it hangs from, a header band across the top and the
+# one day that is today. The reference sheet's calendar is a page with a coloured
+# strip and a number on it; the strip and the rings are the parts that read at bar
+# size, so those are taken. The number is not: "17" drawn as geometry is mush at
+# 22 px and a lie at every other size, because the date changes - the filled square
+# says "today" instead, which is the same job and stays legible.
 add("office-calendar", "clay",
     [shape(rect(14, 18, 36, 30, 5), 3.0),
-     stroke([(14, 27), (50, 27)], 3.0),
+     shape(rect(15.6, 19.6, 32.8, 7.5, 2.2), 0),
      stroke([(23, 14), (23, 21)], 3.0),
      stroke([(41, 14), (41, 21)], 3.0),
-     shape(rect(20, 32, 9, 8, 2), 0)])
+     shape(rect(26, 33, 12, 10, 2.5), 0)])
 alias("calendar", "office-calendar")
 
-# Settings: three sliders, which is what the app actually is. A gear would say
-# "machine"; this says "these are the values you get to move".
-add("preferences-system", "pine",
-    [stroke([(16, 22), (48, 22)], 3.0),
-     stroke([(16, 32), (48, 32)], 3.0),
-     stroke([(16, 42), (48, 42)], 3.0),
-     [shape(circle((26, 22), 4.2), 0), shape(circle((40, 32), 4.2), 0),
-      shape(circle((22, 42), 4.2), 0)]])
+# Settings: two gears, one large and one caught on its teeth, on the metal plate the
+# reference sheet puts them on. This tile used to be three sliders, on the argument
+# that a gear says "machine" while the app is the values you get to move - and that
+# was a better icon than the one it replaces only until `applications-system`, the
+# freedesktop name for the same application, was drawing a gear on a second plate.
+# One application cannot wear two tiles in one launcher, and of the two the sheet
+# decides it: cogs, silver, one dark ink. The sliders are not lost - they are what
+# the settings pages themselves are, and they are where a person meets them.
+add("preferences-system", "silver",
+    [shape(gear((28, 28), 13), 3.0),
+     shape(circle((28, 28), 4.4), 2.6),
+     shape(gear((42.5, 42.5), 7.5, 6), 2.8),
+     shape(circle((42.5, 42.5), 2.4), 2.2)])
+alias("applications-system", "preferences-system")
 
 # Software install: an open box with something going down into it.
 add("system-software-install", "moss",
@@ -113,11 +138,16 @@ add("system-software-update", "plum",
     [shape(arc((32, 33), 14, 10, 300), 3.0),
      stroke([(31.8, 21.3), (39.0, 20.9), (35.8, 14.4)], 3.0)])
 
-# Clock: a face and two hands, set to ten past ten as every clock picture is.
+# Clock: a face, four marks where the hours that matter fall, and two hands set to
+# ten past ten as every clock picture is. The marks are the reference sheet's dial
+# read at the size a bar uses: twelve of them are a texture at 22 px, four still
+# say "a clock face" and leave the hands the only moving-looking thing on the tile.
 add("cutefish-clock", "plum",
     [shape(circle((32, 32), 18), 3.0),
-     stroke([(32, 32), (32, 21)], 3.0),
-     stroke([(32, 32), (40, 36)], 3.0)])
+     [stroke([(32, 18), (32, 21)], 2.4), stroke([(46, 32), (43, 32)], 2.4),
+      stroke([(32, 46), (32, 43)], 2.4), stroke([(18, 32), (21, 32)], 2.4)],
+     stroke([(32, 32), (25, 26)], 3.0),
+     stroke([(32, 32), (41, 25)], 3.0)])
 
 # Text editor: a page with a corner turned and two lines on it.
 add("accessories-text-editor", "slate",
@@ -254,11 +284,6 @@ add("accessories-system-cleaner", "pine",
            "C 28 28 32 24 34 14 Z", 0),
      shape("M 20 38 C 21 42 22 43 26 44 C 22 45 21 46 20 50 C 19 46 18 45 14 44 "
            "C 18 43 19 42 20 38 Z", 0)])
-
-# The system category itself: a cog.
-add("applications-system", "ink",
-    [shape(gear((32, 32), 19), 3.0),
-     shape(circle((32, 32), 6.5), 3.0)])
 
 # Bluetooth: the rune, which is the only mark anyone recognises for it.
 add("bluetooth", "azure",
